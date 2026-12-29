@@ -5,3 +5,4 @@ cert/
 .DS_Store
 Thumbs.db
 .vscode/
+lib/
