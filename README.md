@@ -1,2 +1,14 @@
-# LAB3-OAUTH-WEBRTC
-OAuth and WebRTC video call in BSL
+# BSL_Oauth_andWebRTC
+Google and Github Oauth. WebRTC
+
+
+``` bash
+# install all dependencies
+bzg install
+
+# run the app
+bzg run
+
+# open
+https://localhost 
+```
