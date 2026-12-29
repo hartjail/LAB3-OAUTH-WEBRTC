@@ -2,8 +2,11 @@ var googleClientId = "GOOGLE_CLIENT_ID";
 var googleClientSecret = "GOOGLE_CLIENT_SECRET";
 var githubClientId = "GITHUB_CLIENT_ID";
 var githubClientSecret = "GITHUB_CLIENT_SECRET";
-var baseUrl = "https://localhost";
-var googleRedirectUri = "https://localhost/google-callback";
-var githubRedirectUri = "https://localhost/github-callback";
+var baseUrl = "https://effective-adventure-x55pxqrwj999cv44g-8080.app.github.dev";
+var googleRedirectUri = "https://effective-adventure-x55pxqrwj999cv44g-8080.app.github.dev/google-callback";
+var githubRedirectUri = "https://effective-adventure-x55pxqrwj999cv44g-8080.app.github.dev/github-callback";
 var certificatePath = "cert/cert.pem";
 var privateKeyPath = "cert/key.pem";
+
+var serverPort = 8080;
+var useTLS = false;
