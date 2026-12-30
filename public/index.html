@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Video call and chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root { font-family: system-ui, sans-serif; color: #172033; background: #f2f5fa; }
     body { max-width: 90rem; margin: auto; padding: 1.5rem; }
@@ -34,15 +35,38 @@
     #error { color: #b42318; }
     [hidden] { display: none !important; }
     @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+
+    /* Login screen */
+    :root { --ink:#12233d; --sea:#0f766e; --paper:#eef3f4; --coral:#c9363b; font-family:"Instrument Sans",system-ui,sans-serif; color:var(--ink); background:var(--paper); }
+    body { margin:0; padding:0; max-width:none; }
+    h1,h2 { font-family:"Bricolage Grotesque",system-ui,sans-serif; margin:0; }
+    button,.button { border-radius:999px; }
+    #login { min-height:100vh; display:grid; grid-template-columns:1.2fr 1fr; }
+    .hero { background:var(--ink); padding:8vw 6vw; display:flex; flex-direction:column; justify-content:center; }
+    .hero h1,.hero p { color:#fff; }
+    .hero h1 { font-size:clamp(2.5rem,6vw,5rem); line-height:1; }
+    .signin { display:flex; flex-direction:column; justify-content:center; gap:1rem; padding:2rem 10%; }
+    .signin .button { display:flex; justify-content:center; align-items:center; gap:.6rem; padding:1rem; }
+    .signin svg { width:1.3rem; height:1.3rem; }
+    .google { background:#fff; color:var(--ink); border:2px solid #cbd8dc; }
+    .github { background:#1f2328; color:#fff; }
+    #session-status,#error { text-align:center; padding:1rem; margin:1rem; border-radius:1rem; background:#fff; }
+    #session-status::before { content:""; display:inline-block; width:1rem; height:1rem; margin-right:.5rem; vertical-align:middle; border:3px solid var(--sea); border-top-color:transparent; border-radius:50%; animation:spin .8s linear infinite; }
+    #error { color:var(--coral); border:2px solid var(--coral); }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @media (max-width:800px) { #login { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
   <section id="login" hidden>
-    <h1>Video call and chat</h1>
-    <p>Sign in to join the group call.</p>
-    <div class="login-actions">
-      <a class="button primary" href="/login/google">Continue with Google</a>
-      <a class="button secondary" href="/login/github">Continue with GitHub</a>
+    <div class="hero">
+      <h1>Get the whole group in one room.</h1>
+      <p>Video calls and live chat for up to 8 people.</p>
+    </div>
+    <div class="signin">
+      <h2>Sign in to join</h2>
+      <a class="button google" href="/login/google"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1a73e8"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">G</text></svg>Continue with Google</a>
+      <a class="button github" href="/login/github"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2328">GH</text></svg>Continue with GitHub</a>
     </div>
   </section>
   <main id="app" hidden>
