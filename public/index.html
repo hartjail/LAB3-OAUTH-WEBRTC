@@ -80,6 +80,20 @@
     #video-toggle[aria-pressed=false]::before { content:"🚫 "; } #audio-toggle[aria-pressed=false]::before { content:"🔇 "; }
     [aria-pressed=false],#leave:enabled { background:var(--coral); color:#fff; }
     @media (max-width:800px) { .layout { grid-template-columns:1fr; } .videos { min-height:0; } }
+  
+  /* Chat panel */
+* { box-sizing:border-box; }
+.chat { display:flex; flex-direction:column; height:calc(100vh - 6rem); background:#fff; border:0; border-radius:1rem; padding:1rem; }
+#chat-log { flex:1; max-height:none; overflow-y:auto; overflow-wrap:anywhere; }
+#chat-log:empty::after { content:"No messages yet. Chat opens when someone else joins."; color:#5a6b7d; }
+.chat-entry { display:flex; gap:.5rem; margin:.8rem 0; }
+.chat-entry > div { background:var(--paper); border-radius:.2rem 1rem 1rem 1rem; padding:.5rem .8rem; max-width:80%; }
+.chat-entry.me { flex-direction:row-reverse; }
+.chat-entry.me > div { background:var(--sea); color:#fff; border-radius:1rem .2rem 1rem 1rem; }
+.chat-entry.me p { color:#fff; }
+#chat-form { display:flex; gap:.5rem; }
+#chat-input { flex:1; min-width:0; font:inherit; padding:.7rem 1rem; border:1px solid #b9cbd0; border-radius:999px; }
+@media (max-width:800px) { .chat { height:28rem; } }
   </style>
 </head>
 <body>
@@ -183,7 +197,7 @@
     }
     function addChat(user, text) {
       const entry = document.createElement("div");
-      entry.className = "chat-entry";
+      entry.className = user === selfUser ? "chat-entry me" : "chat-entry";
       const content = document.createElement("div");
       const name = document.createElement("strong");
       name.textContent = user.name;
