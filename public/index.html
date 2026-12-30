@@ -55,6 +55,31 @@
     #error { color:var(--coral); border:2px solid var(--coral); }
     @keyframes spin { to { transform:rotate(360deg); } }
     @media (max-width:800px) { #login { grid-template-columns:1fr; } }
+
+    /* Video call screen */
+    :root { --card:#fff; --amber:#f5b301; }
+    button { background:#dde7ea; color:var(--ink); }
+    .primary { background:var(--sea); color:#fff; }
+    header { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:.8rem 1.25rem; background:var(--card); }
+    header h1 { font-size:1.4rem; margin-right:auto; }
+    #identity { display:flex; align-items:center; gap:.5rem; margin:0; }
+    #status,#count { margin:0; padding:.35rem .8rem; border-radius:999px; background:var(--paper); }
+    .layout { grid-template-columns:minmax(0,1fr) 21rem; padding:1rem; margin:0; }
+    .videos { grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:.8rem; align-content:start; min-height:60vh; }
+    .videos:has(figure:nth-child(5)) { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+    figure { position:relative; aspect-ratio:16/9; border-radius:1rem; border:3px solid transparent; }
+    figure.speaking { border-color:var(--amber); }
+    video { position:relative; z-index:1; height:100%; opacity:0; }
+    video.live { opacity:1; }
+    .fallback { position:absolute; inset:0; display:grid; place-items:center; }
+    .fallback .avatar { width:5rem; height:5rem; font-size:2rem; }
+    figcaption { position:absolute; z-index:2; left:.6rem; bottom:.6rem; background:#12233dcc; border-radius:999px; padding:.3rem .8rem; }
+    .controls { position:sticky; bottom:1rem; z-index:3; justify-content:center; width:fit-content; max-width:100%; margin:1rem auto 0; padding:.6rem; border-radius:2rem; background:var(--card); box-shadow:0 8px 24px #12233d33; }
+    #join::before { content:"📞 "; } #leave::before { content:"📴 "; }
+    #video-toggle::before { content:"📷 "; } #audio-toggle::before { content:"🎙️ "; }
+    #video-toggle[aria-pressed=false]::before { content:"🚫 "; } #audio-toggle[aria-pressed=false]::before { content:"🔇 "; }
+    [aria-pressed=false],#leave:enabled { background:var(--coral); color:#fff; }
+    @media (max-width:800px) { .layout { grid-template-columns:1fr; } .videos { min-height:0; } }
   </style>
 </head>
 <body>
@@ -70,33 +95,35 @@
     </div>
   </section>
   <main id="app" hidden>
-    <div class="header">
-      <div><h1>Video call and chat</h1><p id="identity"></p></div>
-      <button id="logout" class="secondary" type="button">Log out</button>
-    </div>
-    <div class="layout">
-      <section aria-label="Video call">
-        <div class="videos" id="videos">
-          <figure><video id="local" autoplay muted playsinline></video><figcaption>You</figcaption></figure>
-        </div>
-        <div class="controls">
-          <button id="join" class="primary" type="button">Join call</button>
-          <button id="leave" class="secondary" type="button" disabled>Leave call</button>
-          <button id="video-toggle" class="secondary" type="button" aria-pressed="true">Camera on</button>
-          <button id="audio-toggle" class="secondary" type="button" aria-pressed="true">Microphone on</button>
-        </div>
-        <p id="status" role="status">Ready to join.</p>
-      </section>
-      <aside class="chat" aria-label="Chat">
-        <h2>Chat</h2>
-        <div id="chat-log" role="log" aria-live="polite"></div>
-        <form id="chat-form">
-          <input id="chat-input" aria-label="Message" maxlength="1000" placeholder="Write a message" disabled>
-          <button id="chat-send" class="primary" type="submit" disabled>Send</button>
-        </form>
-      </aside>
-    </div>
-  </main>
+  <header>
+    <h1>Huddle</h1>
+    <p id="status" role="status">Ready to join.</p>
+    <span id="count">Not in call</span>
+    <p id="identity"></p>
+    <button id="logout" type="button">Log out</button>
+  </header>
+  <div class="layout">
+    <section aria-label="Video call">
+      <div class="videos" id="videos">
+        <figure><div class="fallback"><span class="avatar">Y</span></div><video id="local" autoplay muted playsinline></video><figcaption>You</figcaption></figure>
+      </div>
+      <div class="controls">
+        <button id="join" class="primary" type="button">Join call</button>
+        <button id="leave" type="button" disabled>Leave call</button>
+        <button id="video-toggle" type="button" aria-pressed="true">Camera on</button>
+        <button id="audio-toggle" type="button" aria-pressed="true">Microphone on</button>
+      </div>
+    </section>
+    <aside class="chat" aria-label="Chat">
+      <h2>Chat</h2>
+      <div id="chat-log" role="log" aria-live="polite"></div>
+      <form id="chat-form">
+        <input id="chat-input" aria-label="Message" maxlength="1000" placeholder="Write a message" disabled>
+        <button id="chat-send" class="primary" type="submit" disabled>Send</button>
+      </form>
+    </aside>
+  </div>
+</main>
   <p id="session-status" role="status">Checking your session...</p>
   <p id="error" role="alert" hidden></p>
   <script>
@@ -189,7 +216,10 @@
       const name = document.createElement("span");
       name.textContent = user.name;
       caption.append(avatar(user), name);
-      tile.append(video, caption);
+      const fallback = document.createElement("div");
+      fallback.className = "fallback";
+      fallback.append(avatar(user));
+      tile.append(fallback, video, caption);
       videos.appendChild(tile);
       const participant = { id, user, tile, video, peer: null, candidates: [] };
       participants.set(id, participant);
@@ -447,7 +477,11 @@
         }
         if (!response.ok) throw new Error("Session request failed");
         const user = await response.json();
-        document.getElementById("identity").textContent = `Signed in as ${user.name || user.login || user.email || "user"}`;
+        const shown = user.name || user.login || user.email || "user";
+        const picture = user.picture || user.avatar_url;
+        document.getElementById("identity").replaceChildren(avatar({ name: shown, picture }), shown);
+        document.querySelector("#local ~ figcaption").textContent = `${shown} (you)`;
+        document.querySelector("#videos figure .fallback").replaceChildren(avatar({ name: shown, picture }));
         login.hidden = true;
         app.hidden = false;
       } catch (error) {
@@ -455,6 +489,31 @@
         showError("Could not check your session. Please refresh the page.");
       }
     }
+    
+    let audioContext = null;
+    const meters = new WeakMap();
+    join.addEventListener("click", () => { audioContext ||= new AudioContext(); audioContext.resume(); });
+    setInterval(() => {
+      document.getElementById("count").textContent = socket ? `${participants.size + 1} in call` : "Not in call";
+      for (const video of videos.querySelectorAll("video")) {
+        const media = video.srcObject;
+        const off = video === localVideo && !enabled.video;
+        video.classList.toggle("live", !!media && video.videoWidth > 0 && !off);
+        const track = media?.getAudioTracks()[0];
+        let loud = false;
+        if (track?.enabled && audioContext) {
+          if (!meters.has(track)) {
+            const analyser = audioContext.createAnalyser();
+            audioContext.createMediaStreamSource(new MediaStream([track])).connect(analyser);
+            meters.set(track, analyser);
+          }
+          const samples = new Uint8Array(meters.get(track).fftSize);
+          meters.get(track).getByteTimeDomainData(samples);
+          loud = samples.some(v => Math.abs(v - 128) > 12);
+        }
+        video.parentElement.classList.toggle("speaking", loud);
+      }
+    }, 300);
     checkSession();
     setInterval(checkSession, 60000);
     window.addEventListener("beforeunload", () => cleanup("Call ended."));
