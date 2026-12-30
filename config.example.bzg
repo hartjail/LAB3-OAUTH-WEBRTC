@@ -10,3 +10,5 @@ var privateKeyPath = "cert/key.pem";
 
 var serverPort = 8080;
 var useTLS = false;
+
+var allowedOrigin = "http://localhost:8080";
