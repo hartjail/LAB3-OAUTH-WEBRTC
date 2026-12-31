@@ -86,11 +86,11 @@ Open https://effective-adventure-x55pxqrwj999cv44g-8080.app.github.dev
 ### Call controls
 ![Call controls](docs/call-controls.png)
 
-### Google and GitHub sign-in
-ADD SCREENSHOTS HERE
+### GitHub sign-in
+![GitHub authorization](docs/github-login.jpg)
 
 ### Full-group video call
-ADD SCREENSHOT HERE
+![Full-group video call](docs/group-call.png)
 
 ## Demo Video
-ADD LINK HERE
+[Watch the demo](https://drive.google.com/file/d/1GYIct0qYM7jm2qPbrY0_ySDvcokoNaZB/view?usp=drive_link)
