@@ -58,15 +58,22 @@ server.getHeader("Origin") != allowedOrigin
 ## Terminal Output Logs
 ### `bonezegei --version`
 ```
-PASTE OUTPUT HERE
+Bonezegei Script Interpreter v1.3.4
+Author: Jofel A. Batutay (Bonezegei)
+Build Version: v1.3.4a (New Repo)
+Platform: Linux
 ```
 ### `bzg install`
 ```
-PASTE OUTPUT HERE
+Reading dependencies from package.json...
+ Installed   'http' for arch=x86
 ```
 ### `bzg run`
 ```
-PASTE OUTPUT HERE
+Running 1 script(s) concurrently...
+[bzg run] Starting 'start': bonezegei app.bzg
+[bzg] calling bzg_native_init in lib/http/http.so
+Open https://effective-adventure-x55pxqrwj999cv44g-8080.app.github.dev
 ```
 
 ## Screenshots
